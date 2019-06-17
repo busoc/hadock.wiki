@@ -149,8 +149,15 @@ Possible values are:
 examples:
 
 ```toml
-levels = ["classic", "vmu"]
-levels = ["upi", "source", "acq"]
+# VMU time: year=2019, doy=195, hour=10, minute=7
+# ACQ time: year=2019, doy=105, hour=18, minute=43
+# UPI: HadockRules
+# Instance: Test
+# Mode: Playback
+# Source: 99
+# Type: sciences
+levels = ["classic", "vmu"] # TEST/sciences/playback/99/2019/195/10/05/<filename>
+levels = ["upi", "source", "acq"] # HadockRules/99/2019/105/18/40/<filename>
 ```
 
 ### time
@@ -158,12 +165,28 @@ this option define the time that Hadock should used to create directory when it 
 the timestamped part of the directory structure (when configured)
 
 ```toml
+# VMU time: year=2019, doy=195, hour=10, minute=7
+# ACQ time: year=2019, doy=105, hour=18, minute=43
+# UPI: HadockRules
+# Instance: Test
+# Mode: Playback
+# Source: 99
+# Type: sciences
 time = "acq"
-levels = ["upi", "source", "year", "doy", "hour", "min"]
+levels = ["upi", "source", "year", "doy", "hour", "min"] # HadockRules/99/2019/105/18/40/<filename>
 ```
 
 ### control
 the control table allows to define for which VMU packets the storage strategy will be applied.
+
+```toml
+# note the trailing comma
+control = {
+  type = "channel",
+  allow = [],
+  reject = ["lrsd"],
+}
+```
 
 #### type
 the type option defined on which field the filter will be apply.
@@ -202,6 +225,56 @@ Possible values are:
 
 # processed parameters settings
 
+### interval
+interval of time to wait before sending/creating a new processed parameters at the location of a notifier.
+
+### age
+time elapsed in seconds after which a VMU packet is not taking into account when creating a processed parameters
+
+### notifiers
+
+#### type
+the type of notifier
+
+Possible values are:
+
+* logger: print processed parameters on stderr/stdout
+* udp: send processed parameters in the given location (any valid UDP address - host:port)
+* /dev/null: print processed parameters in a fake file
+
+#### location
+the location where processed parameters will be written (only usefull when type is set to udp)
+
+#### source (should be named mode)
+only accept VMU packets from the given mode.
+
+Possible values are:
+
+* <empty>: packets from realtime and playback
+* playback: only packets from playback are taken into account for this notifier
+* realtime: only packets from realtime are taken into account for this notifier
+
+#### instance
+only accept VMU packets from the given instance.
+
+Possible values are:
+
+* -1: all instance
+* 0: only TEST
+* 1: only SIM1
+* 2: only SIM2
+* 255: only OPS
+
+#### channels
+only accept VMU packets from the given list of channels
+
+Possible values are:
+
+* empty list: all channels
+* 1: only vic1
+* 2: only vic2
+* 3: only lrsd
+
 # proxy settings
 
 settings for cascading packets from one instance of hadock to another instance.
@@ -214,6 +287,27 @@ number of connections to open to a remote instance of Hadock
 
 Note: one instance of hadock can only cascade to one and only one remote instance
 of hadock.
+
+# module settings
+
+Hadock can load external plugin (with a specific interface)
+
+### location
+location where the Hadock plugin can be found
+
+### config
+list of optional configuration files (depends of the plugin) that should be given to the plugin after
+having loaded it.
+
+Note that if multiple configuration files are given, Hadock will initialize one instance of the plugin per configuration file.
+
+the interface (API) of the plugin should be one of the following:
+
+```go
+func New() (hadock.Module, error)
+func New(string) (hadock.Module, error)
+
+```
 
 # sample configuration file
 
