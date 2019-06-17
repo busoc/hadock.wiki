@@ -304,8 +304,9 @@ Note that if multiple configuration files are given, Hadock will initialize one 
 the interface (API) of the plugin should be one of the following:
 
 ```go
-func New() (hadock.Module, error)
-func New(string) (hadock.Module, error)
+func New() (hadock.Module, error) {}
+// or
+func New(string) (hadock.Module, error) {}
 
 ```
 
