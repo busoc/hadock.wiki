@@ -99,13 +99,80 @@ same location whatever the time it is received. In other words, if the same pack
 reveiced two or more time and its final location is always the same, any bad version of
 this packet will be removed by Hadock.
 
-some options allow to perform automatic rotation when the file type is configured to
-hrdp or tar
+### interval
+the interval option defines an interval of time before performing an automatic rotation of a file.
 
-* interval: perform a rotation automatically every interval seconds
-* timeout: perform a rotation automatically after timeout seconds (time without having received any packets)
-* maxcount: maximum number of packets written in a file to trigger an automatic rotation
-* maxize: maxium size of bytes written in a file to trigger an automatic rotation
+This option is only taken into account when the type option is set to *tar* or *hrdp*
+
+### timeout
+the timeout option defines an interval of time to wait without having received any packets before performing an automatic rotation of a file.
+
+This option is only taken into account when the type option is set to *tar* or *hrdp*
+
+### maxcount
+the maxcount option defines the maximum number of packets written in a file before triggering a automatic rotation
+
+This option is only taken into account when the type option is set to *tar* or *hrdp*
+
+### maxsize
+the maxsize option defines the maximum number of bytes written in a file before triggering a automatic rotation
+
+This option is only taken into account when the type option is set to *tar* or *hrdp*
+
+### levels
+this option allows to configure how the directory structure will be created by Hadock on the
+filesystem or in tar archive.
+
+Possible values are:
+
+* classic: instance+type+mode+source
+* upi
+* source
+* instance: OPS, SIM1, SIM2, TEST
+* type: images, sciences
+* mode: realtime, playback
+* year
+* doy
+* hour
+* minute
+* vmu
+* acq
+
+examples:
+
+```toml
+levels = ["classic", "vmu"]
+levels = ["upi", "source", "acq"]
+```
+
+### time
+this option define the time that Hadock should used to create directory when it has to create
+the timestamped part of the directory structure (when configured)
+
+```toml
+time = "acq"
+levels = ["upi", "source", "year", "doy", "hour", "min"]
+```
+
+### control
+
+#### type
+
+
+### share
+
+these settings are defined as child section of a storage section. A storage section can have only
+one share section. Moreover, share options are only taken into account when the value of the type option is set to file
+
+#### location
+
+#### link
+
+Possible values are:
+
+* hard: create a hard link
+* soft: create a soft link
+* <empty>: create a hard link
 
 some options allow to customize the tree structure created by hadock:
 
