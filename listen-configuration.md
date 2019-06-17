@@ -2,32 +2,102 @@ the ``listen`` command of hadock is mainly made to run as a daemon and the only 
 
 this page describes the different options and tables that can be configured for the ``listen`` command.
 
+This page describes the options available for the version 0.6.0 of Hadock.
+
 # general settings
 
 general settings are configured via the default table of the configuration file.
-The options are:
 
-* address: listening address of Hadock <host:port>
-* mode:    how Hadock is expecting receiving packets
-* instances: list of operational instances for which a specific instance of Hadock
-will process the incoming packets
-* buffer: size of an internal queue of VMU packets. When the queue is full, Hadock
-will begin to discard new incoming packets until space is again available in the queue
+### address
+the address option defined the host:port pair where Hadock will listen for incoming packets.
+valid values are:
+
+```toml
+address = "localhost:10015"
+address = "0.0.0.0:10015"
+address = ":10015"
+```
+
+### mode
+the mode option define how Hadock will expect receiving incoming packets. Possible values
+are:
+
+* binary
+* rfc1952, gzip
+* binary+gzip (legacy - code branch is now disabled)
+
+### instances
+the instances option gives a list of operational instances (decoded from the Hadock headers)
+for which Hadock will process incoming packets.
+
+Packets from an operational instances not configured will be discarded by Hadock.
+
+Possible values are:
+
+* 0 (test)
+* 1 (sim1)
+* 2 (sim2)
+* 255 (ops)
+
+```toml
+instances = [0, 1, 2, 255] # all operational instances
+instances = [] # all operational instances
+instances = [1, 2] # only sim instances
+instances = [255] # only ops instances
+```
+
+### buffer
+the buffer option defines the size of an internal queue where Hadock will store incoming
+packets before storing these in files.
+
+When the queue is full, Hadock will start to discard any incoming packets while no space
+left in the queue.
 
 # storage settings
 
 storage settings define how Hadock will store on the filesystem incoming VMU packets.
 One instance of Hadock can have multiple storage defined.
-The options are:
 
-* type: storage type to used (file, tar, hrdp)
-* format: depending of the type used the values can be:
-  * file: raw or empty
-  * tar: empty
-  * hrdp: hrdp or hadock
-* location: base directory where the tree structure will be created and files stored
-* keep-bad: (only for file storage) remove bad files from directory when a newer version
-of a file has been received
+### location
+
+### type
+the type option defines the storage strategy used by Hadock to store VMU packets into files.
+
+Possible values are:
+
+* file: VMU packets will be stored in individual files
+* tar: VMU packets will be stored in tar archives (only raw format)
+* hrdp: VMU packets will be stored in the same way as the HRDP archive (only raw format)
+
+### format
+the format options defined how VMU data will be stored in files. The possible values of the
+format option depend of the value given to the type option.
+
+#### type = file
+
+values are:
+
+* raw: encode the payload of the packet directly into a file
+* <empty>: transform the payload of the packet into a higher version (eg RGB image will be transform
+  into png image)
+
+#### type = hrdp
+
+values are:
+
+* hrdp: encode VMU packets the same way as the HRDP archive
+* hadock: encode VMU packets will hadock specific metadata taken from the VMU headers
+
+### keep-bad
+the keep-bad option instructs Hadock to keep or remove bad files when a newer and a valid
+version of a VMU packets is received.
+
+This option is only effective when the *type* option is set to **file**.
+
+Note that bad files can only be removed by Hadock when a VMU packet will be stored in the
+same location whatever the time it is received. In other words, if the same packets is
+reveiced two or more time and its final location is always the same, any bad version of
+this packet will be removed by Hadock.
 
 some options allow to perform automatic rotation when the file type is configured to
 hrdp or tar
