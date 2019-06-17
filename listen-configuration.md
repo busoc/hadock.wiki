@@ -59,6 +59,7 @@ storage settings define how Hadock will store on the filesystem incoming VMU pac
 One instance of Hadock can have multiple storage defined.
 
 ### location
+base directory where Hadock will create sub-directories and store files/data.
 
 ### type
 the type option defines the storage strategy used by Hadock to store VMU packets into files.
@@ -100,9 +101,16 @@ reveiced two or more time and its final location is always the same, any bad ver
 this packet will be removed by Hadock.
 
 ### interval
+
+#### type = tar, type == hrdp
 the interval option defines an interval of time before performing an automatic rotation of a file.
 
-This option is only taken into account when the type option is set to *tar* or *hrdp*
+#### type = file
+when the storage type is set to file, the interval option is used to define the granularity of the minute folder (see levels option),
+
+```toml
+interval = 300 # minute directory (if configured via levels option) will only contains 5 minutes of data
+```
 
 ### timeout
 the timeout option defines an interval of time to wait without having received any packets before performing an automatic rotation of a file.
@@ -155,9 +163,22 @@ levels = ["upi", "source", "year", "doy", "hour", "min"]
 ```
 
 ### control
+the control table allows to define for which VMU packets the storage strategy will be applied.
 
 #### type
+the type option defined on which field the filter will be apply.
 
+Possible values are:
+
+* channel: Hadock will check the source channel of a VMU packet
+* source: Hadock will check the source/origin of a VMU packet
+
+#### allow
+allow defined a list of channel or source (depending of the type option - see above) that are accepted by the filter and then VMU packets originating from the given channels/sources will be
+stored by the current storage
+
+#### reject
+reject is the opposite of allow.
 
 ### share
 
@@ -165,36 +186,31 @@ these settings are defined as child section of a storage section. A storage sect
 one share section. Moreover, share options are only taken into account when the value of the type option is set to file
 
 #### location
+base directory where links will be created. Note that share section can also have the following options (with the same meaning as describe above) with their specific values
+
+* time
+* interval
+* levels
 
 #### link
+the link option defines the type of link that Hadock should create from a source to a destination file
 
 Possible values are:
 
-* hard: create a hard link
-* soft: create a soft link
-* <empty>: create a hard link
-
-some options allow to customize the tree structure created by hadock:
-
-* time: use the VMU time or the ACQ time to create the time part of the directory structure
-* levels: define how the directories and the files are organized on the filesystem
-* interval: granularity
-
-some options allow also to create links between part of the archive. Most of the options to the
-share sub table are identical to the storage table. but only two are really relevant:
-
-* location:
-* link: type of link created from the source directory to the destination directory.
+* soft
+* hard (or empty)
 
 # processed parameters settings
 
 # proxy settings
 
 settings for cascading packets from one instance of hadock to another instance.
-The options are:
 
-* address: listening address of a remote instance of hadock
-* size: number of connections to open to a remote instance of hadock
+### address
+listening address of a remote instance of Hadock
+
+### size
+number of connections to open to a remote instance of Hadock
 
 Note: one instance of hadock can only cascade to one and only one remote instance
 of hadock.
