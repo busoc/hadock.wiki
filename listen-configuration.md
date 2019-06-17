@@ -2,7 +2,7 @@ the ``listen`` command of hadock is mainly made to run as a daemon and the only 
 
 this page describes the different options and tables that can be configured for the ``listen`` command.
 
-This page describes the options available for the version 0.6.0 of Hadock.
+This page describes the options available for the version 0.6.0 of Hadock (not yet release at the time of writing).
 
 # general settings
 
