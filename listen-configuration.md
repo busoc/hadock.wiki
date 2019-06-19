@@ -208,6 +208,8 @@ reject is the opposite of allow.
 these settings are defined as child section of a storage section. A storage section can have only
 one share section. Moreover, share options are only taken into account when the value of the type option is set to file
 
+**most of the option of the storage section can also be used in the share sub section**
+
 #### location
 base directory where links will be created. Note that share section can also have the following options (with the same meaning as describe above) with their specific values
 
@@ -337,7 +339,9 @@ interval = 300
 
   [storage.share]
   location = "var/hadock/share/l0"
-  link = "hard"
+  link     = "hard"
+  levels   = ["upi", "source", "acq"]
+  interval = 60
 
 [pool]
 interval = 1
