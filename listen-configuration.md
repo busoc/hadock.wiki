@@ -205,8 +205,8 @@ reject is the opposite of allow.
 
 ### share
 
-these settings are defined as child section of a storage section. A storage section can have only
-one share section. Moreover, share options are only taken into account when the value of the type option is set to file
+these settings are defined as children section of a storage section. A storage section can have only
+multiple share section. Moreover, share options are only taken into account when the value of the type option is set to file
 
 **most of the option of the storage section can also be used in the share sub section**
 
@@ -337,10 +337,16 @@ time    = "vmu"
 levels   = ["classic", "vmu"]
 interval = 300
 
-  [storage.share]
-  location = "var/hadock/share/l0"
+  [[storage.share]]
+  location = "var/hadock/share/upi"
   link     = "hard"
   levels   = ["upi", "source", "acq"]
+  interval = 60
+
+  [[storage.share]]
+  location = "var/hadock/share/classic"
+  link     = "hard"
+  levels   = ["classic", "acq"]
   interval = 60
 
 [pool]
